@@ -119,7 +119,3 @@ Los ids son UUID generados en el navegador, así la pantalla no espera al servid
 - Los colores de **Ajustes** ahora se guardan en tu cuenta (antes quedaban en el navegador).
 - El login con Google es real (Auth.js) en vez del botón de Google Identity del artefacto.
 - Inicio, Panel y Calendario siguen vacíos, como en el original.
-
-## En el celular (Huawei Pura 80 Pro)
-
-Abrí la URL de Vercel en el navegador e iniciá sesión. Los datos se sincronizan con la PC porque están en la base. Desde el menú del navegador podés usar "Agregar a la pantalla de inicio" para abrirla como una app.

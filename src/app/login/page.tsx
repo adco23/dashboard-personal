@@ -6,14 +6,16 @@ const ERRORS: Record<string, string> = {
   Configuration: "Falta configurar el inicio de sesión en el servidor.",
 };
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; volver?: string }> }) {
   const session = await auth();
-  if (session?.user?.id) redirect("/");
-  const { error } = await searchParams;
+  const { error, volver } = await searchParams;
+  // Solo se acepta volver a la pantalla de vinculación, nunca a una dirección arbitraria.
+  const destino = typeof volver === "string" && volver.startsWith("/conectar?") ? volver : "/";
+  if (session?.user?.id) redirect(destino);
 
   async function google() {
     "use server";
-    await signIn("google", { redirectTo: "/" });
+    await signIn("google", { redirectTo: destino });
   }
 
   return (

@@ -58,6 +58,25 @@ export const verificationTokens = pgTable(
   (t) => [primaryKey({ columns: [t.identifier, t.token] })],
 );
 
+/**
+ * App Android vinculada a una cuenta. La fila nace con un código de un solo uso
+ * (dura 2 minutos) que la app canjea por su token. Solo se guardan los hashes.
+ */
+export const mobileDevices = pgTable(
+  "mobile_device",
+  {
+    id: uuid("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").unique(),
+    challenge: text("code_challenge"),
+    codeExpires: timestamp("code_expires", { mode: "date", withTimezone: true }),
+    tokenHash: text("token_hash").unique(),
+    lastUsedAt: timestamp("last_used_at", { mode: "date", withTimezone: true }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("mobile_device_user_idx").on(t.userId)],
+);
+
 /* =====================================================================
    Dashboard
    ---------------------------------------------------------------------

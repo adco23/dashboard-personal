@@ -119,3 +119,16 @@ Los ids son UUID generados en el navegador, así la pantalla no espera al servid
 - Los colores de **Ajustes** ahora se guardan en tu cuenta (antes quedaban en el navegador).
 - El login con Google es real (Auth.js) en vez del botón de Google Identity del artefacto.
 - Inicio, Panel y Calendario siguen vacíos, como en el original.
+
+## API de la app Android
+
+| Ruta | Para qué |
+|---|---|
+| `GET /conectar?challenge&state` | Pantalla que abre la app en el navegador para vincularse. Sin parámetros, lista los teléfonos conectados y permite desconectarlos |
+| `POST /api/movil/autorizar` | Confirma la vinculación y vuelve a la app (`midashboard://conectar`) con un código que dura 2 minutos |
+| `POST /api/movil/token` | Canjea `{ code, verifier }` por el token |
+| `DELETE /api/movil/token` | Cierra la sesión de la app |
+| `GET /api/movil/vencimientos` | Costos del presupuesto sin pagar y con fecha de vencimiento |
+| `GET /api/movil/web` | Abre el dashboard dentro de la app con la sesión ya iniciada |
+
+Las tres últimas usan `Authorization: Bearer <token>`. La vinculación usa PKCE: `challenge` es el SHA-256 en base64url del `verifier`. Cada pedido con token vuelve a comprobar `ALLOWED_EMAILS`. La tabla `mobile_device` solo guarda hashes.

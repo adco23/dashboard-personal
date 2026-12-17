@@ -10,6 +10,10 @@ const allowed = (process.env.ALLOWED_EMAILS ?? "")
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
 
+/** ¿Este correo puede entrar? Lo usan el login web y los tokens de la app Android. */
+export const emailAllowed = (email: string | null | undefined) =>
+  !allowed.length || (!!email && allowed.includes(email.toLowerCase()));
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: DrizzleAdapter(db, {
     usersTable: users,
@@ -22,8 +26,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/login", error: "/login" },
   callbacks: {
     signIn({ user }) {
-      if (!allowed.length) return true;
-      return !!user.email && allowed.includes(user.email.toLowerCase());
+      return emailAllowed(user.email);
     },
     jwt({ token, user }) {
       if (user?.id) token.uid = user.id;
